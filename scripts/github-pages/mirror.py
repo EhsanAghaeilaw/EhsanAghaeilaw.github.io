@@ -3,7 +3,7 @@
 """
 آینه‌برداری سایت اصلی (Netlify) برای انتشار روی GitHub Pages
 - همهٔ صفحه‌ها، فایل‌های استاتیک، فونت‌ها و تصاویر عیناً در ./site ذخیره می‌شوند
-- آدرس‌های نسخهٔ اصلی به آدرس گیت‌هاب بازنویسی می‌شوند (canonical، sitemap، og و ...)
+- آدرس‌های نسخهٔ اصلی به دامنهٔ نهایی سایت بازنویسی می‌شوند (canonical، sitemap، og و ...)
 """
 import os
 import re
@@ -12,7 +12,7 @@ import urllib.request
 import urllib.error
 
 BASE = "https://aghaei-vakil.netlify.app"
-DEST = "ehsanaghaeilaw.github.io"
+DEST = "ehsanaghaei.ir"
 OUT = "site"
 MAX_FILES = 400
 
@@ -117,7 +117,7 @@ while queue and len(seen) < MAX_FILES:
 with open(os.path.join(OUT, ".nojekyll"), "w") as f:
     f.write("")
 
-# بازنویسی همهٔ دامنه‌های نسخهٔ اصلی به دامنهٔ گیت‌هاب
+# بازنویسی همهٔ دامنه‌های نسخهٔ اصلی به دامنهٔ نهایی
 ORIGINS = ("aghaei-vakil.netlify.app", "aghaeivakil.space-z.ai")
 count = 0
 for root, dirs, files in os.walk(OUT):
