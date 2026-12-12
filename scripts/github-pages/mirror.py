@@ -131,6 +131,11 @@ OVERRIDES = [
      "۸ تا ۱۳ و ۱۷ تا ۲۰"),
     ("ehsanaghai.ir@gmail.com",
      "ehsanaghaei.ir@gmail.com"),
+    # شمارهٔ ثابت دفتر در دادهٔ ساخت‌یافته (JSON-LD) تا بازنشر نهایی نسخهٔ اصلی
+    ('"telephone":"+989153306562"',
+     '"telephone":"+985155269803"'),
+    ('"telephone": "+989153306562"',
+     '"telephone": "+985155269803"'),
 ]
 
 count = 0
