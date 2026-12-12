@@ -171,8 +171,12 @@ print("contact overrides applied:", ocount)
 # نقشهٔ سایت را از همین صفحه‌های برداشته‌شده می‌سازیم
 SKIP_SITEMAP = ("/", "/robots.txt", "/sitemap.xml", "/favicon.svg",
                 "/logo.svg", "/og-image.jpg", "/__not-found-page__")
-pages = ["/"] + sorted(p for p in seen
-                       if p not in SKIP_SITEMAP and not is_asset(p))
+# مسیرهای شکست‌خورده و مسیرهای عمومی _next از نقشهٔ سایت حذف می‌شوند
+bad = {x.split(" (")[0] for x in failed}
+pages = ["/"] + sorted(
+    p for p in seen
+    if p not in SKIP_SITEMAP and not is_asset(p) and p not in bad
+    and not p.startswith("/_next/"))
 today = time.strftime("%Y-%m-%d")
 urls = "".join(
     f"<url><loc>https://{DEST}{p}</loc><lastmod>{today}</lastmod>"
