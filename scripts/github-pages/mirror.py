@@ -119,18 +119,38 @@ with open(os.path.join(OUT, ".nojekyll"), "w") as f:
 
 # بازنویسی همهٔ دامنه‌های نسخهٔ اصلی به دامنهٔ نهایی
 ORIGINS = ("aghaei-vakil.netlify.app", "aghaeivakil.space-z.ai")
+
+# تصحیح اطلاعات تماس تا زمانی که نسخهٔ اصلی به‌کامل به‌روزرسانی شود
+# (اگر نسخهٔ اصلی درست شده باشد، این جایگزینی‌ها هیچ اثری ندارند)
+OVERRIDES = [
+    ("خراسان رضوی، شهرستان کاشمر، خیابان امام خمینی",
+     "خراسان رضوی، شهرستان کاشمر، بین میدان امام علی (کعبه) و خیابان ۱۵ خرداد، پلاک ۲/۱"),
+    ("خیابان امام خمینی",
+     "بین میدان امام علی (کعبه) و خیابان ۱۵ خرداد، پلاک ۲/۱"),
+    ("۸ صبح تا ۶ عصر",
+     "۸ تا ۱۳ و ۱۷ تا ۲۰"),
+    ("ehsanaghai.ir@gmail.com",
+     "ehsanaghaei.ir@gmail.com"),
+]
+
 count = 0
+ocount = 0
 for root, dirs, files in os.walk(OUT):
     for f in files:
         if f.endswith(TEXT_EXT):
             fp = os.path.join(root, f)
             s = open(fp, encoding="utf-8", errors="ignore").read()
             n = sum(s.count(o) for o in ORIGINS)
-            if n:
+            m = sum(s.count(a) for a, _ in OVERRIDES)
+            if n or m:
                 for o in ORIGINS:
                     s = s.replace(o, DEST)
+                for a, b in OVERRIDES:
+                    s = s.replace(a, b)
                 count += n
+                ocount += m
                 open(fp, "w", encoding="utf-8").write(s)
+print("contact overrides applied:", ocount)
 
 # نقشهٔ سایت را از همین صفحه‌های برداشته‌شده می‌سازیم
 SKIP_SITEMAP = ("/", "/robots.txt", "/sitemap.xml", "/favicon.svg",
