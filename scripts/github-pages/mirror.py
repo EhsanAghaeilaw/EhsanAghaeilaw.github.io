@@ -6,6 +6,7 @@
 - آدرس‌های نسخهٔ اصلی به دامنهٔ نهایی سایت بازنویسی می‌شوند (canonical، sitemap، og و ...)
 """
 import os
+import posixpath
 import re
 import time
 import urllib.request
@@ -65,6 +66,9 @@ REF_PATTERNS = [
     re.compile(r'["\'](/_next/[^"\']{4,300}?)["\']'),
 ]
 
+# ارجاع‌های نسبی url(...) داخل CSS — مثلاً url(../media/Vazirmatn.woff2)
+REL_URL = re.compile(r'url\(\s*["\']?(\.\.?/[^"\')\s]+)["\']?\s*\)')
+
 
 def scan(text):
     """استخراج مسیرهای داخلی ارجاع‌شده در یک سند"""
@@ -72,6 +76,8 @@ def scan(text):
     for pat in REF_PATTERNS:
         for r in pat.findall(text):
             r = r.split("#", 1)[0].split("?", 1)[0]
+            # مکش بک‌اسلش انتهایی از رفرنس‌های escape‌شده در payload RSC (\"/_next/...\")
+            r = r.rstrip("\\")
             if not r.startswith("/") or r.startswith("//"):
                 continue
             if r.startswith("/api/") or r.startswith("/admin"):
@@ -112,6 +118,13 @@ while queue and len(seen) < MAX_FILES:
         for ref in scan(text):
             if ref not in seen:
                 queue.append(ref)
+        # فونت‌ها و تصاویر با مسیر نسبی داخل CSS — مثل url(../media/x.woff2)
+        if p.endswith(".css"):
+            base_dir = posixpath.dirname(p)
+            for rel in REL_URL.findall(text):
+                abs_p = posixpath.normpath(posixpath.join(base_dir, rel)).split("#", 1)[0]
+                if abs_p not in seen and abs_p.startswith("/"):
+                    queue.append(abs_p)
 
 # بدون این فایل، پوشهٔ _next توسط GitHub Pages سرو نمی‌شود
 with open(os.path.join(OUT, ".nojekyll"), "w") as f:
