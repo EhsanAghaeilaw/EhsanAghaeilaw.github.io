@@ -168,6 +168,23 @@ for root, dirs, files in os.walk(OUT):
                 open(fp, "w", encoding="utf-8").write(s)
 print("contact overrides applied:", ocount)
 
+# تگ تأیید ChatGPT Business Profile — پل موقت تا انتشار نسخهٔ اصلی (۱۶ دسامبر)
+# اگر نسخهٔ اصلی تگ را در HTML صفحهٔ اصلی داشته باشد، این تزریق اجرا نمی‌شود (idempotent)
+CHATGPT_TAG = '<meta name="business-profile-verification" content="JD7d3edQgt0VJNFhtzfarGp_lEJnxUq7-f9aNHpAzLQ">'
+
+idx_path = os.path.join(OUT, "index.html")
+if os.path.exists(idx_path):
+    idx_html = open(idx_path, encoding="utf-8", errors="ignore").read()
+    if "business-profile-verification" not in idx_html:
+        if "</head>" in idx_html:
+            idx_html = idx_html.replace("</head>", CHATGPT_TAG + "\n</head>", 1)
+        else:
+            idx_html = CHATGPT_TAG + "\n" + idx_html
+        open(idx_path, "w", encoding="utf-8").write(idx_html)
+        print("chatgpt verification tag injected into index.html")
+    else:
+        print("chatgpt verification tag already present - skip injection")
+
 # نقشهٔ سایت را از همین صفحه‌های برداشته‌شده می‌سازیم
 SKIP_SITEMAP = ("/", "/robots.txt", "/sitemap.xml", "/favicon.svg",
                 "/logo.svg", "/og-image.jpg", "/__not-found-page__")
