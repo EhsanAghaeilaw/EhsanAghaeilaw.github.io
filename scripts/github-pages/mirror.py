@@ -113,7 +113,10 @@ while queue and len(seen) < MAX_FILES:
     save(p, body)
     if status >= 400:
         failed.append(f"{p} ({status})")
-    if p == "/" or is_asset(p):
+    # از صفحه اصلی، همهٔ صفحه‌های HTML و فایل‌های استاتیک، لینک‌های داخلی استخراج می‌شود؛
+    # بدون اسکن صفحه‌های HTML، صفحاتی که فقط از صفحهٔ فهرست لینک می‌شوند
+    # (مثل تک‌تک مقالات در /articles) هرگز کشف نمی‌شوند.
+    if p == "/" or is_asset(p) or is_html(body):
         text = body.decode("utf-8", "ignore")
         for ref in scan(text):
             if ref not in seen:
